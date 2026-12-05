@@ -2,9 +2,7 @@ name: AI Trending Video Agent
 
 on:
   schedule:
-    # 10:00 AM UTC
     - cron: "0 10 * * *"
-    # 6:00 PM UTC
     - cron: "0 18 * * *"
   workflow_dispatch:
 
@@ -14,6 +12,7 @@ jobs:
 
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
       YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
       YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
       YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
@@ -38,16 +37,26 @@ jobs:
           pip install google-auth
           pip install google-auth-oauthlib
           pip install google-auth-httplib2
+          pip install pillow
 
       - name: Get Trending Topics
         run: |
           python get_trends.py
 
       - name: Generate Video Scripts
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           python generate_script.py
+
+      - name: Generate Images
+        env:
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+        run: |
+          python generate_images.py
+
+      - name: Verify Images
+        run: |
+          ls -lh images || true
+          find images -type f || true
 
       - name: Create Voiceovers
         run: |
@@ -57,22 +66,17 @@ jobs:
         run: |
           python create_video.py
 
-      - name: Upload to YouTube
-        run: |
-          python upload_youtube.py
-
       - name: Verify generated files
         run: |
           ls -lh output
           find output -type f
+
+      - name: Upload to YouTube
+        run: |
+          python upload_youtube.py
 
       - name: Archive Outputs
         uses: actions/upload-artifact@v4
         with:
           name: generated-videos
           path: output/test_short.mp4
-      - name: Generate Images
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: |
-          python generate_images.py
