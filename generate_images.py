@@ -1,11 +1,15 @@
 import os
+import json
 import requests
 
 ACCESS_KEY = os.environ["UNSPLASH_ACCESS_KEY"]
 
 os.makedirs("images", exist_ok=True)
 
-query = "technology"
+with open("trends.json", "r") as f:
+    topics = json.load(f)
+
+query = topics[0]
 
 headers = {
     "Authorization": f"Client-ID {ACCESS_KEY}"
@@ -18,7 +22,13 @@ url = (
 )
 
 response = requests.get(url, headers=headers)
+
+response.raise_for_status()
+
 data = response.json()
+
+if not data.get("results"):
+    raise Exception("No images returned from Unsplash")
 
 for i, photo in enumerate(data["results"][:8], start=1):
 
