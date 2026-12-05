@@ -71,3 +71,8 @@ jobs:
         with:
           name: generated-videos
           path: output/test_short.mp4
+      - name: Generate Images
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python generate_images.py
