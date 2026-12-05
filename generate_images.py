@@ -1,30 +1,32 @@
-import json
 import os
-import google.generativeai as genai
+import requests
 
-genai.configure(api_key=os.environ["GEMINI_API_KEY"])
+ACCESS_KEY = os.environ["UNSPLASH_ACCESS_KEY"]
 
-model = genai.GenerativeModel("gemini-1.5-flash")
+os.makedirs("images", exist_ok=True)
 
-script = open("script.txt").read()
+query = "technology"
 
-prompt = f"""
-Create 8 cartoon image prompts for this story.
+headers = {
+    "Authorization": f"Client-ID {ACCESS_KEY}"
+}
 
-Return JSON:
+url = (
+    f"https://api.unsplash.com/search/photos"
+    f"?query={query}"
+    f"&per_page=8"
+)
 
-[
- "prompt1",
- "prompt2"
-]
+response = requests.get(url, headers=headers)
+data = response.json()
 
-Story:
-{script}
-"""
+for i, photo in enumerate(data["results"][:8], start=1):
 
-response = model.generate_content(prompt)
+    image_url = photo["urls"]["regular"]
 
-with open("image_prompts.json", "w") as f:
-    f.write(response.text)
+    img = requests.get(image_url).content
 
-print("Image prompts created")
+    with open(f"images/scene{i}.png", "wb") as f:
+        f.write(img)
+
+print("Images downloaded")
