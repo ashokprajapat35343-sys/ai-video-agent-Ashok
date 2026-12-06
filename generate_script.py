@@ -26,10 +26,12 @@ Create a 1 minute children's cartoon story.
 Topic: {topic}
 
 Requirements:
-- Suitable for ages 3-10
-- Simple kids Hindi
-- Funny characters
-- Positive lesson
+- Hindi language only
+- Age 3-8 years
+- Cute animal characters
+- Funny and emotional
+- Simple vocabulary
+- One moral lesson
 - Happy ending
 - 120-150 words
 
