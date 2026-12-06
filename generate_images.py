@@ -14,7 +14,7 @@ os.makedirs("images")
 with open("trends.json", "r") as f:
     topics = json.load(f)
 
-query = topics[0]
+query = f"{topics[0]} cartoon"
 
 headers = {
     "Authorization": f"Client-ID {ACCESS_KEY}"
