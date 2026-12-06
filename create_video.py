@@ -1,36 +1,42 @@
 import os
+import shutil
+from datetime import datetime
 from moviepy import *
 
-# Create output folder if it doesn't exist
+# Create folders if needed
 os.makedirs("output", exist_ok=True)
 
-# Check audio folder
+# Verify audio
 if not os.path.exists("audio"):
     raise Exception("audio folder not found")
 
-audio_files = [
-    f for f in os.listdir("audio")
-    if f.endswith(".mp3")
-]
-
-if not audio_files:
-    raise Exception("No MP3 files found in audio folder")
-
-audio = AudioFileClip(
-    f"audio/{audio_files[0]}"
+audio_files = sorted(
+    [f for f in os.listdir("audio") if f.endswith(".mp3")]
 )
 
-# Check images folder
+if not audio_files:
+    raise Exception("No MP3 files found")
+
+latest_audio = audio_files[-1]
+
+print(f"Using audio: {latest_audio}")
+
+audio = AudioFileClip(
+    os.path.join("audio", latest_audio)
+)
+
+# Verify images
 if not os.path.exists("images"):
     raise Exception("images folder not found")
 
-images = sorted([
-    f for f in os.listdir("images")
-    if f.endswith(".png")
-])
+images = sorted(
+    [f for f in os.listdir("images") if f.endswith(".png")]
+)
 
 if not images:
-    raise Exception("No PNG files found in images folder")
+    raise Exception("No PNG files found")
+
+print(f"Using {len(images)} images")
 
 duration = audio.duration / len(images)
 
@@ -38,7 +44,7 @@ clips = []
 
 for img in images:
     clip = (
-        ImageClip(f"images/{img}")
+        ImageClip(os.path.join("images", img))
         .with_duration(duration)
         .resized(height=1920)
     )
@@ -52,11 +58,18 @@ video = concatenate_videoclips(
 
 video = video.with_audio(audio)
 
+timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+
+video_file = f"output/news_{timestamp}.mp4"
+
 video.write_videofile(
-    "output/test_short.mp4",
+    video_file,
     fps=24,
     codec="libx264",
     audio_codec="aac"
 )
 
-print("Video created successfully: output/test_short.mp4")
+with open("latest_video.txt", "w") as f:
+    f.write(video_file)
+
+print(f"Video created: {video_file}")
