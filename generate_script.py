@@ -27,7 +27,7 @@ Topic: {topic}
 
 Requirements:
 - Suitable for ages 3-10
-- Simple English
+- Simple kids Hindi
 - Funny characters
 - Positive lesson
 - Happy ending
