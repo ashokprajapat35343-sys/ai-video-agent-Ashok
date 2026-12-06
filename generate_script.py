@@ -21,18 +21,19 @@ for topic in topics:
     print(f"Generating script for: {topic}")
 
     prompt = f"""
-Create a 45-60 second YouTube Shorts news script.
+Create a 1 minute children's cartoon story.
 
 Topic: {topic}
 
 Requirements:
-- Catchy hook
+- Suitable for ages 3-10
 - Simple English
-- Interesting facts
-- Short sentences
-- End with a CTA
+- Funny characters
+- Positive lesson
+- Happy ending
+- 120-150 words
 
-Return only the script.
+Return only the story.
 """
 
     response = model.generate_content(prompt)
