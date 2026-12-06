@@ -2,18 +2,26 @@ import json
 import random
 
 topics = [
-    "Artificial Intelligence",
-    "OpenAI",
-    "Google Gemini",
-    "Microsoft Copilot",
-    "SpaceX",
-    "NASA",
-    "Bitcoin",
-    "Ethereum",
-    "Cybersecurity",
-    "Technology News",
-    "Robotics",
-    "Quantum Computing"
+    "Talking Lion",
+    "Brave Rabbit",
+    "Magic Elephant",
+    "Friendly Dragon",
+    "Space Cat",
+    "Dancing Panda",
+    "Jungle Adventure",
+    "Lost Dinosaur",
+    "Magic School",
+    "Super Turtle",
+    "Rainbow Unicorn",
+    "Pirate Monkey",
+    "Treasure Island",
+    "Flying Puppy",
+    "Happy Farm",
+    "Ocean Adventure",
+    "Moon Journey",
+    "Chocolate Castle",
+    "Robot Friend",
+    "Baby Dinosaur"
 ]
 
 selected_topics = random.sample(topics, 2)
