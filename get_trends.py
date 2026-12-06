@@ -1,13 +1,25 @@
 import json
+import random
 
 topics = [
     "Artificial Intelligence",
-    "ChatGPT",
+    "OpenAI",
+    "Google Gemini",
+    "Microsoft Copilot",
+    "SpaceX",
+    "NASA",
+    "Bitcoin",
+    "Ethereum",
+    "Cybersecurity",
     "Technology News",
-    "Bitcoin"
+    "Robotics",
+    "Quantum Computing"
 ]
 
-with open("trends.json", "w") as f:
-    json.dump(topics[:2], f)
+selected_topics = random.sample(topics, 2)
 
-print("Saved trending topics")
+with open("trends.json", "w") as f:
+    json.dump(selected_topics, f, indent=2)
+
+print("Topics selected:")
+print(selected_topics)
