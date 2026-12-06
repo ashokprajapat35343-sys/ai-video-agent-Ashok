@@ -1,10 +1,15 @@
 import os
 import json
+import shutil
 import requests
 
 ACCESS_KEY = os.environ["UNSPLASH_ACCESS_KEY"]
 
-os.makedirs("images", exist_ok=True)
+# Clean old images
+if os.path.exists("images"):
+    shutil.rmtree("images")
+
+os.makedirs("images")
 
 with open("trends.json", "r") as f:
     topics = json.load(f)
@@ -22,13 +27,12 @@ url = (
 )
 
 response = requests.get(url, headers=headers)
-
 response.raise_for_status()
 
 data = response.json()
 
 if not data.get("results"):
-    raise Exception("No images returned from Unsplash")
+    raise Exception(f"No images found for {query}")
 
 for i, photo in enumerate(data["results"][:8], start=1):
 
@@ -39,4 +43,4 @@ for i, photo in enumerate(data["results"][:8], start=1):
     with open(f"images/scene{i}.png", "wb") as f:
         f.write(img)
 
-print("Images downloaded")
+print(f"Downloaded images for {query}")
