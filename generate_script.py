@@ -1,26 +1,52 @@
 import json
+import os
+import google.generativeai as genai
 
-topics = json.load(open("trends.json"))
+genai.configure(
+    api_key=os.environ["GEMINI_API_KEY"]
+)
+
+model = genai.GenerativeModel(
+    "gemini-1.5-flash"
+)
+
+topics = json.load(
+    open("trends.json", "r")
+)
 
 scripts = []
 
 for topic in topics:
+
+    print(f"Generating script for: {topic}")
+
+    prompt = f"""
+Create a 45-60 second YouTube Shorts news script.
+
+Topic: {topic}
+
+Requirements:
+- Catchy hook
+- Simple English
+- Interesting facts
+- Short sentences
+- End with a CTA
+
+Return only the script.
+"""
+
+    response = model.generate_content(prompt)
+
     scripts.append({
         "topic": topic,
-        "script": f"""
-Hook:
-Breaking news about {topic}!
-
-Main Content:
-Here are the latest updates regarding {topic}.
-This topic is currently trending and getting attention online.
-
-Call To Action:
-Follow for more trending news and updates.
-"""
+        "script": response.text
     })
 
 with open("scripts.json", "w") as f:
-    json.dump(scripts, f, indent=2)
+    json.dump(
+        scripts,
+        f,
+        indent=2
+    )
 
 print("Scripts generated successfully")
