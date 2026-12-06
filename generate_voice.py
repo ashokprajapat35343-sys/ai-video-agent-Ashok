@@ -1,25 +1,27 @@
-from gtts import gTTS
 import json
 import os
-import shutil
+import asyncio
+import edge_tts
 
-# Clean old audio
-if os.path.exists("audio"):
-    shutil.rmtree("audio")
+os.makedirs("audio", exist_ok=True)
 
-os.makedirs("audio")
-
-with open("scripts.json", "r") as f:
+with open("scripts.json", "r", encoding="utf-8") as f:
     scripts = json.load(f)
 
-# Use first script only
-script = scripts[0]
+story = scripts[0]["script"]
 
-tts = gTTS(
-    text=script["script"],
-    lang="en"
-)
+VOICE = "hi-IN-SwaraNeural"
 
-tts.save("audio/news.mp3")
+async def generate_voice():
+    communicate = edge_tts.Communicate(
+        text=story,
+        voice=VOICE
+    )
 
-print("Voice generated")
+    await communicate.save(
+        "audio/story.mp3"
+    )
+
+asyncio.run(generate_voice())
+
+print("Hindi voice generated successfully")
