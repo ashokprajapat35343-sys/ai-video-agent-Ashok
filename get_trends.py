@@ -2,26 +2,16 @@ import json
 import random
 
 topics = [
-    "Talking Lion",
-    "Brave Rabbit",
-    "Magic Elephant",
-    "Friendly Dragon",
-    "Space Cat",
-    "Dancing Panda",
-    "Jungle Adventure",
-    "Lost Dinosaur",
-    "Magic School",
-    "Super Turtle",
-    "Rainbow Unicorn",
-    "Pirate Monkey",
-    "Treasure Island",
-    "Flying Puppy",
-    "Happy Farm",
-    "Ocean Adventure",
-    "Moon Journey",
-    "Chocolate Castle",
-    "Robot Friend",
-    "Baby Dinosaur"
+    "Cute Panda",
+    "Happy Rabbit",
+    "Jungle Animals",
+    "Friendly Dog",
+    "Baby Elephant",
+    "Colorful Birds",
+    "Farm Animals",
+    "Ocean Fish",
+    "Butterflies",
+    "Teddy Bear"
 ]
 
 selected_topics = random.sample(topics, 2)
