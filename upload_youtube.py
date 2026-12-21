@@ -30,7 +30,7 @@ request = youtube.videos().insert(
     part="snippet,status",
     body={
         "snippet": {
-            "title": f"{video_topic} | For Kids like You",
+            "title": f"{video_topic} | बच्चों की मजेदार हिंदी कहानी",
             "description": f"Latest update about {video_topic}",
             "categoryId": "25"
         },
