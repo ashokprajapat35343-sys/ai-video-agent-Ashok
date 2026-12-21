@@ -2,8 +2,8 @@ name: AI Trending Video Agent
 
 on:
   schedule:
-    - cron: "0 10 * * *"
-    - cron: "0 18 * * *"
+    - cron: "30 2 * * *"
+    - cron: "30 13 * * *"
   workflow_dispatch:
 
 permissions:
