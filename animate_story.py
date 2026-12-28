@@ -211,4 +211,6 @@ def draw_background(name, frame=0):
 
         if name == "moon":
             d.ellipse(
-                (-100, 570, 650, 
+                (-100, 570, 650, 1150),
+                fill="#A8A9B5"
+            )
