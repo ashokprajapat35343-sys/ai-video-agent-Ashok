@@ -2,7 +2,7 @@ import json
 import random
 import os
 
-# List of Hindi cartoon story topics
+# Hindi children's story topics
 topics = [
     "जादुई पेंसिल और गरीब बच्चे की कहानी",
     "चाँद पर पहुँचा छोटा रोबोट",
@@ -36,7 +36,6 @@ topics = [
     "रहस्यमयी दरवाजा जो दूसरी दुनिया में खुलता है"
 ]
 
-# File to store previously used topics
 HISTORY_FILE = "used_topics.json"
 
 # Load previously used topics
@@ -52,29 +51,37 @@ available_topics = [
     if topic not in used_topics
 ]
 
-# Check if enough topics are available
-if len(available_topics) < 2:
-    print("All topics have been used!")
-    print("Please add new Hindi topics.")
-    raise SystemExit(1)
+# Start a new cycle when all topics are used
+if not available_topics:
+    print("All 30 topics have been used.")
+    print("Starting a new topic cycle.")
 
-# Select 2 new topics
-selected_topics = random.sample(available_topics, 2)
+    used_topics = []
+    available_topics = list(topics)
 
-# Update used topics history
-used_topics.extend(selected_topics)
+# Select one topic
+selected_topic = random.choice(available_topics)
 
-# Save used topics
+# Update history
+used_topics.append(selected_topic)
+
 with open(HISTORY_FILE, "w", encoding="utf-8") as f:
-    json.dump(used_topics, f, ensure_ascii=False, indent=2)
+    json.dump(
+        used_topics,
+        f,
+        ensure_ascii=False,
+        indent=2
+    )
 
-# Save selected topics for video generation
+# Save topic for Gemini
 with open("trends.json", "w", encoding="utf-8") as f:
-    json.dump(selected_topics, f, ensure_ascii=False, indent=2)
+    json.dump(
+        [selected_topic],
+        f,
+        ensure_ascii=False,
+        indent=2
+    )
 
-print("New topics selected:")
-for topic in selected_topics:
-    print(topic)
-
-print(f"Total used topics: {len(used_topics)}")
-print(f"Remaining topics: {len(available_topics) - 2}")
+print("Selected topic:", selected_topic)
+print("Total topics used:", len(used_topics))
+print("Remaining topics:", len(available_topics) - 1)
