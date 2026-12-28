@@ -94,4 +94,5 @@ def draw_character(name, phase=0):
         width=3
     )
 
-    if name == "robot
+    if name == "robot":
+
