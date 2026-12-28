@@ -58,6 +58,13 @@ def parse_response(text):
 
 
 def validate_scene(scene):
+    """
+    Validate Gemini scene data.
+
+    Unsupported animation values are replaced with
+    safe defaults instead of stopping the workflow.
+    """
+
     allowed = {
         "character": CHARACTERS,
         "background": BACKGROUNDS,
@@ -66,26 +73,45 @@ def validate_scene(scene):
         "direction": DIRECTIONS
     }
 
+    defaults = {
+        "character": "child",
+        "background": "village",
+        "object": "none",
+        "action": "stand",
+        "direction": "none"
+    }
+
     if not isinstance(scene, dict):
         raise ValueError("Scene must be a JSON object")
 
     narration = scene.get("narration")
 
-    if not isinstance(narration, str) or not narration.strip():
+    if not isinstance(narration, str):
         raise ValueError("Scene narration is missing")
 
+    if not narration.strip():
+        raise ValueError("Scene narration cannot be empty")
+
     for field, choices in allowed.items():
+
         value = scene.get(field)
 
         if value not in choices:
-            raise ValueError(
-                f"Invalid {field}: {value}"
+
+            print(
+                f"Unsupported {field}: {value}. "
+                f"Using {defaults[field]} instead."
             )
+
+            scene[field] = defaults[field]
+
+    return scene
 
 
 scripts = []
 
 for topic in topics:
+
     print("Generating story:", topic)
 
     prompt = f"""
@@ -102,6 +128,7 @@ Rules:
 - Divide the story into exactly 6 scenes.
 - Each scene must describe visible action.
 - Keep characters consistent across scenes.
+- The narration must match the visible animation.
 
 Return only valid JSON with this structure:
 
@@ -128,8 +155,12 @@ Allowed object values: {", ".join(OBJECTS)}
 Allowed action values: {", ".join(ACTIONS)}
 Allowed direction values: {", ".join(DIRECTIONS)}
 
-Use only these values for animation fields.
-Do not include Markdown.
+IMPORTANT:
+- Use only the allowed animation values.
+- Do not invent unsupported object names.
+- If no suitable object exists, use "none".
+- Keep the main character consistent.
+- Do not include Markdown formatting.
 """
 
     response = model.generate_content(
@@ -141,38 +172,55 @@ Do not include Markdown.
     )
 
     if not response.text:
-        raise RuntimeError("Gemini returned an empty response")
+        raise RuntimeError(
+            "Gemini returned an empty response"
+        )
 
     data = parse_response(response.text)
 
     scenes = data.get("scenes")
 
-    if not isinstance(scenes, list) or len(scenes) != 6:
+    if not isinstance(scenes, list):
+        raise ValueError(
+            "Scenes must be a list"
+        )
+
+    if len(scenes) != 6:
         raise ValueError(
             "Gemini must return exactly 6 scenes"
         )
 
+    # Validate all animation scenes
+    validated_scenes = []
+
     for scene in scenes:
-        validate_scene(scene)
+
+        validated_scene = validate_scene(scene)
+
+        validated_scenes.append(validated_scene)
 
     # Combine narration for existing Edge-TTS
     full_story = " ".join(
         scene["narration"].strip()
-        for scene in scenes
+        for scene in validated_scenes
     )
 
     scripts.append({
         "topic": topic,
         "title": data.get("title", topic),
         "script": full_story,
-        "scenes": scenes,
+        "scenes": validated_scenes,
         "moral": data.get("moral", "")
     })
 
-    print("Generated 6 animation scenes successfully")
+    print(
+        "Generated 6 animation scenes successfully"
+    )
 
-# Save for narration and animation
+
+# Save story for narration and animation
 with open("scripts.json", "w", encoding="utf-8") as f:
+
     json.dump(
         scripts,
         f,
@@ -180,4 +228,6 @@ with open("scripts.json", "w", encoding="utf-8") as f:
         indent=2
     )
 
-print("Story generation completed successfully!")
+print(
+    "Story generation completed successfully!"
+)
