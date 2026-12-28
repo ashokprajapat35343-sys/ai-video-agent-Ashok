@@ -2,8 +2,12 @@ name: AI Trending Video Agent
 
 on:
   schedule:
+    # 08:00 AM IST
     - cron: "30 2 * * *"
+
+    # 07:00 PM IST
     - cron: "30 13 * * *"
+
   workflow_dispatch:
 
 permissions:
@@ -17,45 +21,58 @@ jobs:
   create-video:
     runs-on: ubuntu-latest
 
+    timeout-minutes: 60
+
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
       YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
       YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
       YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
 
     steps:
+
+      # 1. Checkout existing repository
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
           ref: main
           persist-credentials: true
 
+      # 2. Setup Python
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
+      # 3. Install FFmpeg
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+          ffmpeg -version
+          ffprobe -version
+
+      # 4. Install Python dependencies
       - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
+
           pip install google-generativeai
-          pip install moviepy
           pip install edge-tts
-          pip install pytrends
+          pip install pillow
           pip install requests
           pip install google-api-python-client
           pip install google-auth
           pip install google-auth-oauthlib
           pip install google-auth-httplib2
-          pip install pillow
 
-      # Select two previously unused Hindi topics
-      - name: Get New Hindi Topics
+      # 5. Select one unused Hindi story topic
+      - name: Get New Hindi Topic
         run: |
           python get_trends.py
 
-      # Save used topics permanently in GitHub
+      # 6. Save topic history permanently
       - name: Save Used Topics History
         run: |
           git config user.name "github-actions[bot]"
@@ -70,38 +87,53 @@ jobs:
             echo "No new topics to save"
           fi
 
-      - name: Generate Video Scripts
+      # 7. Generate Hindi story using Gemini
+      - name: Generate Hindi Story
         run: |
           python generate_script.py
 
-      - name: Generate Images
-        run: |
-          python generate_images.py
-
-      - name: Verify Images
-        run: |
-          ls -lh images || true
-          find images -type f || true
-
-      - name: Create Voiceovers
+      # 8. Generate Hindi narration
+      - name: Generate Hindi Voice
         run: |
           python generate_voice.py
 
-      - name: Generate Shorts Videos
+      # 9. Verify narration
+      - name: Verify Audio
+        run: |
+          ls -lh audio
+          test -f audio/story.mp3
+
+      # 10. Generate moving 2D animation
+      - name: Create Animated Video
         run: |
           python create_video.py
 
-      - name: Verify Generated Files
+      # 11. Verify generated video
+      - name: Verify Animated Video
         run: |
           ls -lh output
-          find output -type f
 
+          test -f latest_video.txt
+
+          VIDEO_FILE=$(cat latest_video.txt)
+
+          test -f "$VIDEO_FILE"
+
+          ffprobe -v error \
+            -show_entries format=duration \
+            -of default=noprint_wrappers=1 \
+            "$VIDEO_FILE"
+
+      # 12. Archive generated MP4
+      - name: Archive Animated Video
+        uses: actions/upload-artifact@v4
+        with:
+          name: hindi-animated-video
+          path: output/*.mp4
+          if-no-files-found: error
+          retention-days: 7
+
+      # 13. Upload animated video to YouTube
       - name: Upload to YouTube
         run: |
           python upload_youtube.py
-
-      - name: Archive Outputs
-        uses: actions/upload-artifact@v4
-        with:
-          name: generated-videos
-          path: output/test_short.mp4
